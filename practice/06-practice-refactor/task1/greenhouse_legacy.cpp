@@ -82,8 +82,44 @@ ActionError validateAction(Action action, ValveState state, Moisture moisture)
     }
 }
 
+ValveState nextValveState(Action action, ValveState state)
+{
+    // Т.к. сюда попадаем после проверки, то реально состояние меняют две команды
+    switch (action)
+    {
+        case Action::OpenValve:
+            return ValveState::Open;
+        case Action::CloseValve:
+            return ValveState::Closed;
+        default:
+            return state;
+    }
+}
+
+Moisture nextMoisture(Action action, Moisture moisture)
+{
+    // Т.к. сюда попадаем после проверки, то влажность меняет только полив
+    if (action == Action::PulseWater) {
+        moisture += limits::IncMoisturePulse;
+        if (moisture > limits::MaxValidMoisture)
+        {
+            moisture = limits::MaxValidMoisture;
+        }
+    }
+    return moisture;
+}
+
+Liters nextWaterUsed(Action action, Liters liters)
+{
+    // Т.к. сюда попадаем после проверки, то расход меняет только полив
+    if (action == Action::PulseWater) {
+        liters += limits::IncWhaterPulse;
+    }
+    return liters;
+}
+
 Moisture g_moisture{0};
-bool g_valveOpen{false};
+ValveState g_valveState{ValveState::Closed};
 int g_operations{0};
 Liters g_waterUsed{0};
 
@@ -96,6 +132,18 @@ void tests()
     assert(isKnownAction(0) == true);
     assert(isKnownAction(4) == true);
     assert(isKnownAction(5) == false);
+    assert(validateAction(Action::OpenValve, ValveState::Closed, 59) == ActionError::None);
+    assert(validateAction(Action::OpenValve, ValveState::Closed, 60) == ActionError::MoistureTooHighForOpen);
+    assert(validateAction(Action::OpenValve, ValveState::Open, 70) == ActionError::ValveAlreadyOpen);
+    assert(validateAction(Action::PulseWater, ValveState::Closed, 84) == ActionError::None);
+    assert(validateAction(Action::PulseWater, ValveState::Closed, 85) == ActionError::MoistureTooHighForPulse);
+    assert(validateAction(Action::PulseWater, ValveState::Open, 90) == ActionError::ValveAlreadyOpen);
+    assert(nextValveState(Action::OpenValve, ValveState::Closed) == ValveState::Open);
+    assert(nextValveState(Action::CloseValve, ValveState::Open) == ValveState::Closed);
+    assert(nextMoisture(Action::PulseWater, 40) == 60);
+    assert(nextMoisture(Action::PulseWater, 84) == 100);
+    assert(nextWaterUsed(Action::PulseWater, 0) == 5);
+    assert(nextWaterUsed(Action::OpenValve, 10) == 10);
 }
 
 int main()
@@ -136,64 +184,56 @@ int main()
         {
             break;
         }
-        else if (code == Action::Status)
+
+        ActionError err = validateAction(code, g_valveState, g_moisture);
+        if (err == ActionError::None) {
+            g_valveState = nextValveState(code, g_valveState);
+            g_moisture = nextMoisture(code, g_moisture);
+            g_waterUsed = nextWaterUsed(code, g_waterUsed);
+        }
+
+        if (code == Action::Status)
         {
             ++g_operations;
             std::cout << "Status\n";
-            std::cout << "Valve open: " << g_valveOpen << "\n";
+            std::cout << "Valve open: " << (g_valveState == ValveState::Open) << "\n";
             std::cout << "Moisture: " << g_moisture << "%\n";
             std::cout << "Water used: " << g_waterUsed << " L\n";
         }
         else if (code == Action::OpenValve)
         {
-            if (g_valveOpen)
-            {
-                std::cout << "Open denied\n";
-            }
-            else if (g_moisture >= limits::MaxMoistureForOpen)
+            if (err != ActionError::None)
             {
                 std::cout << "Open denied\n";
             }
             else
             {
-                g_valveOpen = true;
                 ++g_operations;
                 std::cout << "Valve opened\n";
-                std::cout << "Valve open: " << g_valveOpen << "\n";
+                std::cout << "Valve open: " << (g_valveState == ValveState::Open) << "\n";
                 std::cout << "Moisture: " << g_moisture << "%\n";
                 std::cout << "Water used: " << g_waterUsed << " L\n";
             }
         }
         else if (code == Action::CloseValve)
         {
-            g_valveOpen = false;
             ++g_operations;
             std::cout << "Valve closed\n";
-            std::cout << "Valve open: " << g_valveOpen << "\n";
+            std::cout << "Valve open: " << (g_valveState == ValveState::Open) << "\n";
             std::cout << "Moisture: " << g_moisture << "%\n";
             std::cout << "Water used: " << g_waterUsed << " L\n";
         }
         else if (code == Action::PulseWater)
         {
-            if (g_valveOpen)
-            {
-                std::cout << "Pulse denied\n";
-            }
-            else if (g_moisture >= limits::MaxMoistureForPulse)
+            if (err != ActionError::None)
             {
                 std::cout << "Pulse denied\n";
             }
             else
             {
-                g_moisture += limits::IncMoisturePulse;
-                if (g_moisture > limits::MaxValidMoisture)
-                {
-                    g_moisture = limits::MaxValidMoisture;
-                }
-                g_waterUsed += limits::IncWhaterPulse;
                 ++g_operations;
                 std::cout << "Pulse completed\n";
-                std::cout << "Valve open: " << g_valveOpen << "\n";
+                std::cout << "Valve open: " << (g_valveState == ValveState::Open) << "\n";
                 std::cout << "Moisture: " << g_moisture << "%\n";
                 std::cout << "Water used: " << g_waterUsed << " L\n";
             }
