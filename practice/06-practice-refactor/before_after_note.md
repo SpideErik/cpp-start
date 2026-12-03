@@ -9,6 +9,9 @@
 | Длинная main | 98 строк | Выделены функции</BR>isValidMoisture, isKnownAction, validateAction, nextValveState, nextMoisture, nextWaterUsed, printActionError, printActionResult, printTelemetry, runController | Сборка без предупреждений + тесты |
 | Магические числа | 0, 100, 60, 85, 20, 5, 8, 0, 1, 2, 3, 4 | enum class Action, enum class ValveState, enum class ActionError, enum class ExitCode, namespace limits | Прямые граничные тесты |
 
+## Новый исзодный код
+
+[greenhouse_legacy.cpp](task1/greenhouse_legacy.cpp)
 
 ## Тестирование
 
