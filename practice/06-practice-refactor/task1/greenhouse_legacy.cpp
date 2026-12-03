@@ -1,9 +1,50 @@
 #include <iostream>
 
-int g_moisture{0};
+using Moisture = int;
+using Liters = int;
+
+//  0 – выход, 1 – статус, 2 – открыть клапан, 3 – закрыть клапан, 4 – импульсный полив
+enum class Action {
+    Exit,
+    Status,
+    OpenValve,
+    CloseValve,
+    PulseWater,
+};
+
+enum class ValveState: bool {
+    Closed,
+    Open
+};
+
+enum class ActionError {
+    None,
+    ValveAlreadyOpen, 
+    MoistureTooHighForOpen, 
+    MoistureTooHighForPulse
+};
+
+enum class ExitCode {
+    Ok,
+    InputError,
+    InvalidMoisture,
+};
+
+namespace limits {
+    constexpr Moisture MinValidMoisture{0};
+    constexpr Moisture MaxValidMoisture{100};
+    constexpr Moisture MaxMoistureForOpen{60};
+    constexpr Moisture MaxMoistureForPulse{85};
+    constexpr Moisture IncMoisturePulse{20};
+    constexpr Liters IncWhaterPulse{5};
+    constexpr int ActionsLimit{8};
+    
+};
+
+Moisture g_moisture{0};
 bool g_valveOpen{false};
 int g_operations{0};
-int g_waterUsed{0};
+Liters g_waterUsed{0};
 
 int main()
 {
@@ -11,30 +52,32 @@ int main()
     if (!(std::cin >> g_moisture))
     {
         std::cout << "Input error\n";
-        return 1;
+        return static_cast<int>(ExitCode::InputError);
     }
-    if (g_moisture < 0 || g_moisture > 100)
+    if (g_moisture < limits::MinValidMoisture || g_moisture > limits::MaxValidMoisture)
     {
         std::cout << "Invalid moisture\n";
-        return 2;
+        return static_cast<int>(ExitCode::InvalidMoisture);
     }
 
     std::cout << std::boolalpha;
-    while (g_operations < 8)
+    while (g_operations < limits::ActionsLimit)
     {
-        int code{0};
+        int raw_code{0};
         std::cout << "Action 0/1/2/3/4: ";
-        if (!(std::cin >> code))
+        if (!(std::cin >> raw_code))
         {
             std::cout << "Input error\n";
-            return 1;
+            return static_cast<int>(ExitCode::InputError);
         }
 
-        if (code == 0)
+        Action code = static_cast<Action>(raw_code);
+
+        if (code == Action::Exit)
         {
             break;
         }
-        else if (code == 1)
+        else if (code == Action::Status)
         {
             ++g_operations;
             std::cout << "Status\n";
@@ -42,13 +85,13 @@ int main()
             std::cout << "Moisture: " << g_moisture << "%\n";
             std::cout << "Water used: " << g_waterUsed << " L\n";
         }
-        else if (code == 2)
+        else if (code == Action::OpenValve)
         {
             if (g_valveOpen)
             {
                 std::cout << "Open denied\n";
             }
-            else if (g_moisture >= 60)
+            else if (g_moisture >= limits::MaxMoistureForOpen)
             {
                 std::cout << "Open denied\n";
             }
@@ -62,7 +105,7 @@ int main()
                 std::cout << "Water used: " << g_waterUsed << " L\n";
             }
         }
-        else if (code == 3)
+        else if (code == Action::CloseValve)
         {
             g_valveOpen = false;
             ++g_operations;
@@ -71,24 +114,24 @@ int main()
             std::cout << "Moisture: " << g_moisture << "%\n";
             std::cout << "Water used: " << g_waterUsed << " L\n";
         }
-        else if (code == 4)
+        else if (code == Action::PulseWater)
         {
             if (g_valveOpen)
             {
                 std::cout << "Pulse denied\n";
             }
-            else if (g_moisture >= 85)
+            else if (g_moisture >= limits::MaxMoistureForPulse)
             {
                 std::cout << "Pulse denied\n";
             }
             else
             {
-                g_moisture += 20;
-                if (g_moisture > 100)
+                g_moisture += limits::IncMoisturePulse;
+                if (g_moisture > limits::MaxValidMoisture)
                 {
-                    g_moisture = 100;
+                    g_moisture = limits::MaxValidMoisture;
                 }
-                g_waterUsed += 5;
+                g_waterUsed += limits::IncWhaterPulse;
                 ++g_operations;
                 std::cout << "Pulse completed\n";
                 std::cout << "Valve open: " << g_valveOpen << "\n";
