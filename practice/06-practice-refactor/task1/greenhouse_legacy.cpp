@@ -168,10 +168,60 @@ void printTelemetry(ValveState state, Moisture moisture, Liters liters)
     std::cout << "Water used: " << liters << " L\n";
 }
 
-Moisture g_moisture{0};
-ValveState g_valveState{ValveState::Closed};
-int g_operations{0};
-Liters g_waterUsed{0};
+ExitCode runController(Moisture initialMoisture)
+{
+    Moisture moisture = initialMoisture;
+    ValveState valveState{ValveState::Closed};
+    int operations{0};
+    Liters waterUsed{0};
+
+    if (!isValidMoisture(moisture))
+    {
+        std::cout << "Invalid moisture\n";
+        return ExitCode::InvalidMoisture;
+    }
+
+    std::cout << std::boolalpha;
+    while (operations < limits::ActionsLimit)
+    {
+        int raw_code{0};
+        std::cout << "Action 0/1/2/3/4: ";
+        if (!(std::cin >> raw_code))
+        {
+            std::cout << "Input error\n";
+            return ExitCode::InputError;
+        }
+
+        if (!isKnownAction(raw_code))
+        {
+            std::cout << "Unknown action\n";
+            continue;
+        }
+
+        Action code = static_cast<Action>(raw_code);
+
+        if (code == Action::Exit)
+        {
+            break;
+        }
+
+        ActionError err = validateAction(code, valveState, moisture);
+        if (err == ActionError::None) {
+            valveState = nextValveState(code, valveState);
+            moisture = nextMoisture(code, moisture);
+            waterUsed = nextWaterUsed(code, waterUsed);
+            printActionResult(code);
+            ++operations;
+            printTelemetry(valveState, moisture, waterUsed);
+        } else {
+            printActionError(err, code);
+        }
+    }
+
+    std::cout << "Operations: " << operations << "\n";
+    std::cout << "Total water: " << waterUsed << " L\n";
+    return ExitCode::Ok;
+}
 
 void tests()
 {
@@ -198,57 +248,17 @@ void tests()
 
 int main()
 {
+    
     tests();
+    
+    Moisture initMoisture;
+
     std::cout << "Moisture: ";
-    if (!(std::cin >> g_moisture))
+    if (!(std::cin >> initMoisture))
     {
         std::cout << "Input error\n";
         return static_cast<int>(ExitCode::InputError);
     }
-    if (!isValidMoisture(g_moisture))
-    {
-        std::cout << "Invalid moisture\n";
-        return static_cast<int>(ExitCode::InvalidMoisture);
-    }
-
-    std::cout << std::boolalpha;
-    while (g_operations < limits::ActionsLimit)
-    {
-        int raw_code{0};
-        std::cout << "Action 0/1/2/3/4: ";
-        if (!(std::cin >> raw_code))
-        {
-            std::cout << "Input error\n";
-            return static_cast<int>(ExitCode::InputError);
-        }
-
-        if (!isKnownAction(raw_code))
-        {
-            std::cout << "Unknown action\n";
-            continue;
-        }
-
-        Action code = static_cast<Action>(raw_code);
-
-        if (code == Action::Exit)
-        {
-            break;
-        }
-
-        ActionError err = validateAction(code, g_valveState, g_moisture);
-        if (err == ActionError::None) {
-            g_valveState = nextValveState(code, g_valveState);
-            g_moisture = nextMoisture(code, g_moisture);
-            g_waterUsed = nextWaterUsed(code, g_waterUsed);
-            printActionResult(code);
-            ++g_operations;
-            printTelemetry(g_valveState, g_moisture, g_waterUsed);
-        } else {
-            printActionError(err, code);
-        }
-    }
-
-    std::cout << "Operations: " << g_operations << "\n";
-    std::cout << "Total water: " << g_waterUsed << " L\n";
-    return 0;
+    
+    return static_cast<int>(runController(initMoisture));
 }
