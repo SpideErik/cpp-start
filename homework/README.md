@@ -9,6 +9,8 @@
 | 01 | [01-structure-variables](01-structure-variables/README.md) | Структура программы и переменные | 07.11.2026 |
 | 02 | [02-contracts](02-contracts/README.md) | Функциональная декомпозиция CLI-команды | 07.12.2026 |
 | 03 | [03-references](03-references/README.md) | Ссылки в C++ | 14.12.2026 |
+| 04 | [04-pointers-refs](04-pointers-refs/README.md) | Ссылки и указатели | 14.12.2026 |
+
 
 Список дополняется по мере выдачи работ. Для задания с кодом сохраняйте
 `main.cpp`, необходимые файлы проекта и `report.md`, если он предусмотрен.
