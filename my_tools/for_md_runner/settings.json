@@ -1,0 +1,8 @@
+{
+  "markdownRunner.compilerSettings": {
+    "C++, cpp, cxx": ".cpp; cmd /c exit 0"
+  },
+  "markdownRunner.interpreterSettings": {
+    "C++, cpp, cxx": "; pwsh -NoProfile -ExecutionPolicy Bypass -File \"%TOOLS_DIR%\\run.ps1\" -SrcPath \"${path}\" -ExePath \"${dir}/${name}${exe}\""
+  }
+}
