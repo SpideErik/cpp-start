@@ -1,0 +1,8 @@
+{
+  "markdownRunner.compilerSettings": {
+    "C++, cpp, cxx": ".cpp; true"
+  },
+  "markdownRunner.interpreterSettings": {
+    "C++, cpp, cxx": "; bash \"$TOOLS_DIR/run.sh\" \"${path}\" \"${dir}/${name}${exe}\""
+  }
+}
