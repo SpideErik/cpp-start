@@ -10,6 +10,7 @@
 | 02 | [02-contracts](02-contracts/README.md) | Функциональная декомпозиция CLI-команды | 07.12.2026 |
 | 03 | [03-references](03-references/README.md) | Ссылки в C++ | 14.12.2026 |
 | 04 | [04-pointers-refs](04-pointers-refs/README.md) | Ссылки и указатели | 14.12.2026 |
+| 05 | [05-arr_func_pointers](05-arr_func_pointers/README.md) | Диспетчер обработки данных | 20.12.2026 |
 
 
 Список дополняется по мере выдачи работ. Для задания с кодом сохраняйте
