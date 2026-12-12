@@ -11,6 +11,7 @@
 | 03 | [03-references](03-references/README.md) | Ссылки в C++ | 14.12.2026 |
 | 04 | [04-pointers-refs](04-pointers-refs/README.md) | Ссылки и указатели | 14.12.2026 |
 | 05 | [05-arr_func_pointers](05-arr_func_pointers/README.md) | Диспетчер обработки данных | 20.12.2026 |
+| 06 | [06-ptr_heap](06-ptr_heap/README.md) | Указатели и динамические объекты | 21.12.2026 |
 
 
 Список дополняется по мере выдачи работ. Для задания с кодом сохраняйте
